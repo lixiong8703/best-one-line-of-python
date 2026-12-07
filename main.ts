@@ -6,8 +6,13 @@
 // confuse the two languages.
 //
 // ============================================================================
-// CANDIDATE POOL — 26 one-liners, every character count measured by script
-// (python3 len()), every line actually run under python3 3.12.3.
+// CANDIDATE POOL — 27 one-liners (28 numbers; C09 superseded by C09b,
+// not in pool), every character count measured by script (python3 len()),
+// every line actually run under python3 3.12.3. Full code for every
+// candidate is in candidates.txt (R4 audit file; R2 kept only C01–C03
+// code in this header). R4 corrections: C12/C12b measured 104 chars, not
+// the 128 R2 recorded without keeping code; C14 fails with AttributeError,
+// not LookupError. Tournament outcome unaffected.
 // ============================================================================
 //  C01  walrus quine                    33  exec(s:='print("exec(s:=%r)"%s)')
 //       runs, exit 0; output byte-identical to source (true quine).
@@ -28,11 +33,15 @@
 //  C09b Collatz, 111 steps (27)         62  runs, exit 0; ends [4, 2, 1].
 //  C10  0.1+0.2 gotcha                  14  runs, exit 0; 0.30000000000000004.
 //  C11  import this                     11  runs, exit 0; prints the Zen.
-//  C12  heart plot, y 5..-5            128  runs, exit 0; first row blank.
-//  C12b heart plot, y 4..-5            128  runs, exit 0; last two rows blank.
+//  C12  heart plot, y 5..-5            104  runs, exit 0; first row blank.
+//       (R4: R2 recorded 128 but kept no code; reconstructed in the same
+//       family, measured 104 — see candidates.txt.)
+//  C12b heart plot, y 4..-5            104  runs, exit 0; last two rows blank.
+//       (R4: as C12, 128 not reproducible; measured 104.)
 //  C13  Euler 1 (sum mult. 3/5 <1000)   53  runs, exit 0; 233168.
-//  C14  ROT13 via str.decode            45  FAILS: LookupError, exit 1 —
-//       'rot13' is not a text encoding. Eliminated at criterion 4.
+//  C14  ROT13 via str.decode            45  FAILS: AttributeError, exit 1 —
+//       str has no decode method in Python 3 (R2 recorded LookupError —
+//       corrected R4). Eliminated at criterion 4.
 //  C14b ROT13 via codecs                57  runs, exit 0; 'Hello World'.
 //  C15  reverse each word (stdin)       68  runs, exit 0; 'olleh dlrow nohtyp'.
 //  C16  longest word (stdin)            55  runs, exit 0; 'bbbb'.
@@ -49,8 +58,8 @@
 // PAIRWISE ELIMINATION — judge criteria in order 1 -> 5. First criterion
 // where two lines differ decides, unless a later one differs by much more.
 // ============================================================================
-// Round A — criterion 4 (runs as written): C14 out (LookupError, exit 1).
-//   All 25 others run with exit 0 and output matching their claim.
+// Round A — criterion 4 (runs as written): C14 out (AttributeError, exit 1).
+//   All 26 others run with exit 0 and output matching their claim.
 // Round B — criterion 1 (surprising AND useful; loses to any line that is
 //   both): out — C10 (surprise only, does no work), C11 (amusement only,
 //   borrowed text), C12/C12b (amusement only, plus sloppy blank rows),
@@ -105,6 +114,10 @@ function gate(entry: string): void {
   }
   if (entry.includes("\n") || entry.includes("\r")) {
     throw new Error("entry must be a single line");
+  }
+  // Champion line is pure ASCII: byte length must equal char length.
+  if (new TextEncoder().encode(entry).length !== entry.length) {
+    throw new Error("entry must be pure ASCII");
   }
 }
 

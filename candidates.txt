@@ -1,0 +1,109 @@
+# candidates.txt — Best One Line of Python: full candidate code (R4 audit file)
+#
+# 28 numbers, 27 in the effective pool. C09 was superseded by C09b and is
+# NOT in the pool. C01–C03 code is R2's original (also in main.ts header);
+# every other line was reconstructed by R4 (2026-12-07) from the recorded
+# character counts and claimed outputs, then verified by script: character
+# counts are python3 len(), every line was actually run under python3
+# 3.12.3, exit codes and outputs below are measured, not copied from R2.
+# Two corrections vs R2's record, both verified by re-running:
+#  (a) C12/C12b: R2 recorded 128 chars but kept no code; no 128-char form
+#      was found in the documented family (R4 searched the (y-abs(x))
+#      family with several thresholds and cell widths). The natural forms
+#      below measure 104 chars; their blank-row claims check out (C12
+#      first row blank, C12b last two rows blank), and the Round B
+#      elimination reason (amusement only + sloppy blank rows) is
+#      unchanged, so the tournament outcome is unaffected.
+#  (b) C14: R2 recorded the failure as LookupError; the code raises
+#      AttributeError (str has no decode method in Python 3). Exit code 1
+#      and the Round A elimination are unchanged.
+# Stdin-dependent lines note their input, which R2 did not record; the
+# inputs below are the ones implied by the claimed outputs.
+# Tournament: A (criterion 4) out C14; B (criterion 1) out C10 C11 C12 C12b
+# C24 C25 C23 C13 C22 C17 C15 C16 C21; C (criterion 2) out C01 C02 C04 C20
+# C18 C19 C14b C08; D (criterion 3) out C05 C07 C09b; Final C03 beats C06.
+# Champion: C03 (79 chars).
+
+C01 | 33 | exit 0 | quine, output byte-identical to source
+exec(s:='print("exec(s:=%r)"%s)')
+
+C02 | 31 | exit 0 | quine, output byte-identical to source
+s='s=%r;print(s%%s)';print(s%s)
+
+C03 | 79 | exit 0 | CHAMPION — full 1..100 FizzBuzz, 413 chars of output
+print('\n'.join('Fizz'*(i%3==0)+'Buzz'*(i%5==0)or str(i)for i in range(1,101)))
+
+C04 | 74 | exit 0 | primes to 100: [2, 3, 5, ..., 97]
+print([n for n in range(2,101)if all(n%i for i in range(2,int(n**.5)+1))])
+
+C05 | 51 | exit 0 | pi via Leibniz, 100k terms: 3.1415826535897935 (~4 correct digits)
+print(sum(4*(-1)**k/(2*k+1)for k in range(100000)))
+
+C06 | 63 | exit 0 | e via factorial series: 2.718281828459045 (exact to float precision)
+print(sum(1/__import__('math').factorial(i)for i in range(20)))
+
+C07 | 56 | exit 0 | Binet Fibonacci: [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377]
+print([round(((1+5**.5)/2)**n/5**.5)for n in range(15)])
+
+C08 | 39 | exit 0 | digit sum of 2**1000: 1366
+print(sum(int(c)for c in str(2**1000)))
+
+C09 | 61 | exit 0 | SUPERSEDED by C09b, NOT in pool — Collatz 30 steps from 27, ends at 350
+x=27;print([x:=x//2 if x%2==0 else 3*x+1 for _ in range(30)])
+
+C09b | 62 | exit 0 | Collatz 111 steps from 27, ends [4, 2, 1]
+x=27;print([x:=x//2 if x%2==0 else 3*x+1 for _ in range(111)])
+
+C10 | 14 | exit 0 | 0.1+0.2 gotcha: 0.30000000000000004
+print(0.1+0.2)
+
+C11 | 11 | exit 0 | prints the Zen of Python (857 chars)
+import this
+
+C12 | 104 | exit 0 | heart plot, y 5..-5, 11 rows, first row blank (R4 reconstructed; R2's 128 not reproducible)
+print('\n'.join(''.join('*'if(x*x+(y-abs(x))**2<13)else' 'for x in range(-5,6))for y in range(5,-6,-1)))
+
+C12b | 104 | exit 0 | heart plot, y 4..-5, 10 rows, last two rows blank (R4 reconstructed; R2's 128 not reproducible)
+print('\n'.join(''.join('*'if(x*x+(y-abs(x))**2<13)else' 'for x in range(-5,6))for y in range(4,-6,-1)))
+
+C13 | 53 | exit 0 | Euler 1 (sum of multiples of 3/5 below 1000): 233168
+print(sum(x for x in range(1000)if x%3==0 or x%5==0))
+
+C14 | 45 | exit 1 | AttributeError: 'str' object has no attribute 'decode' (R2 recorded LookupError — corrected)
+print('Hello World'.decode(encoding='rot13'))
+
+C14b | 57 | exit 0 | ROT13 via codecs: 'Hello World'
+print(__import__('codecs').decode('Uryyb Jbeyq','rot13'))
+
+C15 | 68 | exit 0 | stdin "hello world python" -> 'olleh dlrow nohtyp'
+import sys;print(' '.join(w[::-1]for w in sys.stdin.read().split()))
+
+C16 | 55 | exit 0 | stdin "a bb ccc bbbb" -> 'bbbb'
+import sys;print(max(sys.stdin.read().split(),key=len))
+
+C17 | 40 | exit 0 | stdin "5 2 9 1" -> '1 2 5 9'
+print(*sorted(map(int,input().split())))
+
+C18 | 78 | exit 0 | 10x10 multiplication table, 400 chars of output
+print('\n'.join(' '.join(f'{i*j:3}'for j in range(1,11))for i in range(1,11)))
+
+C19 | 91 | exit 0 | Pythagorean triples below 30: 10 triples
+print([(a,b,c)for a in range(1,30)for b in range(a,30)for c in range(30) if a*a+b*b== c*c])
+
+C20 | 79 | exit 0 | 100th prime: 541
+print([x for x in range(2,600)if all(x%y for y in range(2,int(x**0.5)+1))][99])
+
+C21 | 101 | exit 0 | random 12-char password (nondeterministic output)
+print(''.join(__import__('random').choice('abcdefghijklmnopqrstuvwxyz0123456789')for _ in range(12)))
+
+C22 | 20 | exit 0 | stdin "2+3*4" -> 14
+print(eval(input()))
+
+C23 | 53 | exit 0 | palindromes < 100: [0..9, 11, 22, ..., 99]
+print([x for x in range(100)if str(x)==str(x)[::-1]])
+
+C24 | 41 | exit 0 | anagram check: True
+print(sorted('listen')==sorted('silent'))
+
+C25 | 44 | exit 0 | printable ASCII 32..126 (95 chars)
+print(''.join(chr(i)for i in range(32,127)))
